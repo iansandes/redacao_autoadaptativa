@@ -1,6 +1,6 @@
 services:
   rabbitmq:
-    image: rabbitmq:3.13-management-alpine
+    image: rabbitmq:3.13-management
     container_name: sa-rabbitmq
     ports:
       - "5672:5672"
@@ -10,3 +10,23 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: sa-postgres
+    environment:
+      POSTGRES_DB: mapek
+      POSTGRES_USER: mapek
+      POSTGRES_PASSWORD: mapek
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
