@@ -4,6 +4,7 @@ QUEUE_SUBMISSIONS = "submissions_queue"
 QUEUE_RESULTS = "corrections_result"
 
 EXCHANGE_METRICS = "mapek.channel.metrics"
+EXCHANGE_PREDICTIONS = "mapek.channel.predictions"
 EXCHANGE_DIAGNOSTICS = "mapek.channel.diagnostics"
 EXCHANGE_PLANS = "mapek.channel.plans"
 EXCHANGE_AUDIT = "mapek.channel.audit"

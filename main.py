@@ -87,6 +87,15 @@ class SystemOrchestrator:
         self.analyzer = Analyzer()
         self.planner = Planner()
         self.executor = Executor()
+        self.predictor = None
+        try:
+            if os.getenv("PREDICTOR_ENABLED", "true").lower() == "true":
+                sys.path.insert(0, os.path.join(os.path.dirname(__file__), "predictor"))
+                from predictor import Predictor
+                self.predictor = Predictor()
+                print("[main] Predictor carregado")
+        except Exception as e:
+            print(f"[main] Predictor nao disponivel: {e}")
 
     def run(self):
         import threading
@@ -97,6 +106,9 @@ class SystemOrchestrator:
             threading.Thread(target=self.planner.run, daemon=True),
             threading.Thread(target=self.executor.run, daemon=True),
         ]
+
+        if self.predictor:
+            threads.append(threading.Thread(target=self.predictor.run, daemon=True))
 
         for t in threads:
             t.start()

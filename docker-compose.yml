@@ -28,5 +28,64 @@ services:
       timeout: 5s
       retries: 5
 
+  monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sa-monitor
+    command: ["python3", "-u", "monitor.py"]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_HOST: rabbitmq
+
+  analyzer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sa-analyzer
+    command: ["python3", "-u", "analyzer.py"]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_HOST: rabbitmq
+
+  planner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sa-planner
+    command: ["python3", "-u", "planner.py"]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_HOST: rabbitmq
+
+  executor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sa-executor
+    command: ["python3", "-u", "executor.py"]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      RABBITMQ_HOST: rabbitmq
+
+  predictor:
+    build: ./predictor
+    container_name: sa-predictor
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_HOST: rabbitmq
+
 volumes:
   pgdata:
