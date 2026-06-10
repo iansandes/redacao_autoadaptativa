@@ -72,6 +72,28 @@ class Planner:
                     "timestamp": time.time(),
                 }
 
+        elif dominant == "overload_forecast":
+            if active < max_w:
+                delta = up_step
+                target = min(active + delta, max_w)
+                return {
+                    "action": "SCALE_UP",
+                    "justification": f"previsao t+5s={diagnosis.get('prediction', {}).get('prediction_t5', '?')}, active={active} < max={max_w}",
+                    "workers_delta": target - active,
+                    "target_workers": target,
+                    "idle_pids": [],
+                    "timestamp": time.time(),
+                }
+            else:
+                return {
+                    "action": "STABILIZE",
+                    "justification": f"previsao de overload mas ja no maximo de workers ({max_w})",
+                    "workers_delta": 0,
+                    "target_workers": active,
+                    "idle_pids": [],
+                    "timestamp": time.time(),
+                }
+
         elif dominant == "underutilization":
             if active > min_w:
                 idle_pids = self.kb.get_idle_workers(self.kb.get_threshold("idle_seconds"))
